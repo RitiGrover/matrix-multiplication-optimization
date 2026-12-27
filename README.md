@@ -56,11 +56,26 @@ cache; it does not read hardware counters).
 
 Swapping two loops cuts L1 misses about 16x with the same arithmetic.
 
+## GPU (OpenCL)
+
+Same laptop, on its integrated Intel UHD Graphics. Seconds, best of 3, including
+copying the result back. Raw data: [results/opencl.csv](results/opencl.csv).
+
+| Size | OpenCL on GPU | Best CPU version |
+|---|---|---|
+| 512 | 0.041 | 0.011 |
+| 1024 | 0.337 | 0.089 |
+| 2048 | 2.976 | 0.146 |
+
+The GPU loses. The kernel is deliberately simple: it reads `B` down its columns,
+like the naive CPU loop, with no tiling or local memory, and an integrated GPU
+shares memory with the CPU. Tiling the kernel is the obvious next step.
+
 ## Other versions
 
 - **OpenCL** ([opencl/](opencl)): one work-item per output element. The program
-  prints the device it ran on and checks the answer against the CPU. CI runs it on
-  a CPU-based OpenCL runtime; no GPU timings are reported yet.
+  prints the device it ran on and checks the answer against the CPU. CI also runs
+  it on a CPU-based OpenCL runtime.
 - **Verilog** ([verilog/](verilog)): a 4x4, 8-bit multiplier with four
   multiply-accumulate units, finishing in 16 clock cycles. The testbench checks
   101 input pairs. It is simulated only and has not been run on an FPGA.
