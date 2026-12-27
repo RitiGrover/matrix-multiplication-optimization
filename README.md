@@ -44,10 +44,23 @@ which is already sensible code, the best version is about 58x faster at 2048 and
 The C code is built with `-O2 -fno-tree-vectorize`, so the compiler does not add
 SIMD on its own and each step can be measured separately.
 
+## Cache misses
+
+Simulated with Valgrind's Cachegrind at 512 x 512 in the CI run (it models a
+cache; it does not read hardware counters).
+
+| Version | L1 data misses | L1 miss rate |
+|---|---|---|
+| naive | 134.8 million | 47.3% |
+| reorder | 8.5 million | 2.0% |
+
+Swapping two loops cuts L1 misses about 16x with the same arithmetic.
+
 ## Other versions
 
 - **OpenCL** ([opencl/](opencl)): one work-item per output element. The program
-  prints the device it ran on and checks the answer against the CPU.
+  prints the device it ran on and checks the answer against the CPU. CI runs it on
+  a CPU-based OpenCL runtime; no GPU timings are reported yet.
 - **Verilog** ([verilog/](verilog)): a 4x4, 8-bit multiplier with four
   multiply-accumulate units, finishing in 16 clock cycles. The testbench checks
   101 input pairs. It is simulated only and has not been run on an FPGA.
