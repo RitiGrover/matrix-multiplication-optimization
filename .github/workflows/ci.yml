@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog ocl-icd-opencl-dev pocl-opencl-icd valgrind
+      - name: Build and test CPU, Verilog and OpenCL versions
+        run: ./run.sh 1,65,256
+      - name: Count cache misses (naive vs reordered loops)
+        run: |
+          for version in naive reorder; do
+            echo "== $version"
+            valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null \
+              ./build/matmul one $version 512
+          done
